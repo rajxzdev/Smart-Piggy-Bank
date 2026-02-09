@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💰 Smart Piggy Bank</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6C63FF;
+            --primary-dark: #5A52D5;
+            --secondary: #FF6B6B;
+            --accent: #4ECDC4;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --bg: #F0F2F5;
+            --card: #FFFFFF;
+            --text: #2D3436;
+            --text-light: #636E72;
+            --border: #DFE6E9;
+            --shadow: 0 10px 40px rgba(0,0,0,0.1);
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        [data-theme="dark"] {
+            --bg: #1A1A2E;
+            --card: #16213E;
+            --text: #EAEAEA;
+            --text-light: #A0A0B0;
+            --border: #2A2A4A;
+            --shadow: 0 10px 40px rgba(0,0,0,0.3);
+            --shadow-sm: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            font-size: 20px;
+            animation: floatParticle 15s infinite linear;
+            opacity: 0.15;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.15; }
+            90% { opacity: 0.15; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary), #a855f7, var(--secondary));
+            padding: 20px 30px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(108,99,255,0.3);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 36px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .header-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-btn:hover {
+            background: rgba(255,255,255,0.35);
+            transform: translateY(-2px);
+        }
+
+        .header-select {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            outline: none;
+        }
+
+        .header-select option {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .stat-icon.purple { background: linear-gradient(135deg, #6C63FF, #a855f7); }
+        .stat-icon.green { background: linear-gradient(135deg, #2ECC71, #4ECDC4); }
+        .stat-icon.orange { background: linear-gradient(135deg, #F39C12, #E74C3C); }
+        .stat-icon.blue { background: linear-gradient(135deg, #3498DB, #6C63FF); }
+
+        .stat-info h3 {
+            font-size: 12px;
+            color: var(--text-light);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-info p {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .empty-piggy {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: wiggle 3s infinite ease-in-out;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .empty-state h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            color: var(--text);
+        }
+
+        .empty-state p {
+            color: var(--text-light);
+            font-size: 16px;
+            margin-bottom: 30px;
+        }
+
+        /* Projects Grid */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .project-card {
+            background: var(--card);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.4s ease;
+            animation: fadeInUp 0.6s ease;
+            position: relative;
+        }
+
+        .project-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow);
+        }
+
+        .project-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            position: relative;
+        }
+
+        .project-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .project-image-placeholder {
+            width: 100%;
+            height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+        }
+
+        .project-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            backdrop-filter: blur(10px);
+        }
+
+        .badge-daily { background: rgba(108,99,255,0.9); }
+        .badge-weekly { background: rgba(78,205,196,0.9); }
+        .badge-monthly { background: rgba(243,156,18,0.9); }
+        .badge-yearly { background: rgba(231,76,60,0.9); }
+
+        .project-body {
+            padding: 20px;
+        }
+
+        .project-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .project-target {
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 14px;
+        }
+
+        .progress-section {
+            margin-bottom: 14px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transition: width 1s ease;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .project-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .detail-item {
+            background: var(--bg);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .detail-item small {
+            font-size: 10px;
+            color: var(--text-light);
+            display: block;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-item strong {
+            font-size: 13px;
+            color: var(--text);
+        }
+
+        .project-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 15px rgba(108,99,255,0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success), var(--accent));
+            color: white;
+            flex: 1;
+        }
+
+        .btn-success:hover {
+            box-shadow: 0 4px 15px rgba(46,204,113,0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            padding: 10px 14px;
+        }
+
+        .btn-danger:hover {
+            box-shadow: 0 4px 15px rgba(231,76,60,0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 14px 28px;
+            font-size: 16px;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(108,99,255,0.4);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(108,99,255,0.5);
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 28px;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(108,99,255,0.5);
+            z-index: 99;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 6px 20px rgba(108,99,255,0.5); }
+            50% { box-shadow: 0 6px 30px rgba(108,99,255,0.8); }
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(90deg);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.4s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 24px 24px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: none;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--secondary);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 14px;
+            background: var(--bg);
+            color: var(--text);
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(108,99,255,0.15);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .image-upload {
+            border: 2px dashed var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .image-upload:hover {
+            border-color: var(--primary);
+            background: rgba(108,99,255,0.05);
+        }
+
+        .image-upload.has-image {
+            padding: 0;
+        }
+
+        .image-upload img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+        }
+
+        .image-upload .upload-text {
+            color: var(--text-light);
+        }
+
+        .image-upload .upload-text span {
+            font-size: 40px;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .image-upload input {
+            display: none;
+        }
+
+        .modal-footer {
+            padding: 0 24px 24px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-footer .btn {
+            flex: 1;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .btn-cancel {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        /* Completion Badge */
+        .completed-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(46,204,113,0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .completed-stamp {
+            font-size: 60px;
+            transform: rotate(-15deg);
+            opacity: 0.8;
+            text-shadow: 2px 2px 10px rgba(0,0,0,0.2);
+        }
+
+        /* Toast */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast {
+            background: var(--card);
+            padding: 14px 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            animation: slideInRight 0.4s ease;
+            min-width: 280px;
+        }
+
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.removing {
+            animation: slideOutRight 0.4s ease forwards;
+        }
+
+        @keyframes slideOutRight {
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Confetti */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 3000;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        /* History */
+        .history-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 0 4px;
+        }
+
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--bg);
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 13px;
+        }
+
+        .history-item .amount {
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .history-item .date {
+            color: var(--text-light);
+            font-size: 11px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 10px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .projects-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-bar {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .logo h1 {
+                font-size: 18px;
+            }
+
+            .header-controls {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                padding: 16px 12px;
+            }
+
+            .modal {
+                border-radius: 20px;
+                margin: 10px;
+            }
+        }
+
+        /* Transition helper */
+        .project-card.removing {
+            animation: fadeOutDown 0.4s ease forwards;
+        }
+
+        @keyframes fadeOutDown {
+            to { transform: translateY(30px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">🐷</span>
+                <h1 id="appTitle">Smart Piggy Bank</h1>
+            </div>
+            <div class="header-controls">
+                <select class="header-select" id="langSelect" onchange="changeLanguage(this.value)">
+                    <option value="en">🇬🇧 English</option>
+                    <option value="id">🇮🇩 Indonesia</option>
+                    <option value="ja">🇯🇵 日本語</option>
+                    <option value="ko">🇰🇷 한국어</option>
+                    <option value="zh">🇨🇳 中文</option>
+                    <option value="es">🇪🇸 Español</option>
+                    <option value="fr">🇫🇷 Français</option>
+                    <option value="de">🇩🇪 Deutsch</option>
+                    <option value="pt">🇧🇷 Português</option>
+                    <option value="ru">🇷🇺 Русский</option>
+                    <option value="ar">🇸🇦 العربية</option>
+                    <option value="hi">🇮🇳 हिन्दी</option>
+                    <option value="th">🇹🇭 ไทย</option>
+                    <option value="vi">🇻🇳 Tiếng Việt</option>
+                    <option value="tr">🇹🇷 Türkçe</option>
+                </select>
+                <select class="header-select" id="currencySelect" onchange="changeCurrency(this.value)">
+                    <option value="IDR">🇮🇩 IDR (Rp)</option>
+                    <option value="USD">🇺🇸 USD ($)</option>
+                    <option value="EUR">🇪🇺 EUR (€)</option>
+                    <option value="GBP">🇬🇧 GBP (£)</option>
+                    <option value="JPY">🇯🇵 JPY (¥)</option>
+                    <option value="KRW">🇰🇷 KRW (₩)</option>
+                    <option value="CNY">🇨🇳 CNY (¥)</option>
+                    <option value="SGD">🇸🇬 SGD (S$)</option>
+                    <option value="MYR">🇲🇾 MYR (RM)</option>
+                    <option value="THB">🇹🇭 THB (฿)</option>
+                    <option value="PHP">🇵🇭 PHP (₱)</option>
+                    <option value="INR">🇮🇳 INR (₹)</option>
+                    <option value="AUD">🇦🇺 AUD (A$)</option>
+                    <option value="CAD">🇨🇦 CAD (C$)</option>
+                    <option value="CHF">🇨🇭 CHF (Fr)</option>
+                    <option value="SAR">🇸🇦 SAR (﷼)</option>
+                    <option value="AED">🇦🇪 AED (د.إ)</option>
+                    <option value="BRL">🇧🇷 BRL (R$)</option>
+                    <option value="RUB">🇷🇺 RUB (₽)</option>
+                    <option value="TRY">🇹🇷 TRY (₺)</option>
+                    <option value="VND">🇻🇳 VND (₫)</option>
+                    <option value="TWD">🇹🇼 TWD (NT$)</option>
+                    <option value="HKD">🇭🇰 HKD (HK$)</option>
+                    <option value="SEK">🇸🇪 SEK (kr)</option>
+                    <option value="NOK">🇳🇴 NOK (kr)</option>
+                    <option value="DKK">🇩🇰 DKK (kr)</option>
+                    <option value="NZD">🇳🇿 NZD (NZ$)</option>
+                    <option value="ZAR">🇿🇦 ZAR (R)</option>
+                    <option value="MXN">🇲🇽 MXN (Mex$)</option>
+                    <option value="PLN">🇵🇱 PLN (zł)</option>
+                </select>
+                <button class="header-btn" onclick="toggleTheme()" id="themeBtn">🌙</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Stats Bar -->
+        <div class="stats-bar" id="statsBar">
+            <div class="stat-card">
+                <div class="stat-icon purple">📊</div>
+                <div class="stat-info">
+                    <h3 data-i18n="totalProjects">Total Projects</h3>
+                    <p id="statTotalProjects">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green">💰</div>
+                <div class="stat-info">
+                    <h3 data-i18n="totalSaved">Total Saved</h3>
+                    <p id="statTotalSaved">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon orange">🎯</div>
+                <div class="stat-info">
+                    <h3 data-i18n="totalTarget">Total Target</h3>
+                    <p id="statTotalTarget">0</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon blue">✅</div>
+                <div class="stat-info">
+                    <h3 data-i18n="completed">Completed</h3>
+                    <p id="statCompleted">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state" id="emptyState">
+            <div class="empty-piggy">🐷</div>
+            <h2 data-i18n="noProjects">No Savings Projects Yet</h2>
+            <p data-i18n="noProjectsDesc">Start your savings journey! Create your first project and watch your money grow.</p>
+            <button class="btn btn-add" onclick="openModal('create')" data-i18n="createFirst">✨ Create First Project</button>
+        </div>
+
+        <!-- Projects Grid -->
+        <div class="projects-grid" id="projectsGrid"></div>
+    </div>
+
+    <!-- FAB Button -->
+    <button class="fab" id="fabBtn" onclick="openModal('create')" style="display:none;">+</button>
+
+    <!-- Create/Edit Modal -->
+    <div class="modal-overlay" id="createModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle" data-i18n="newProject">New Savings Project</h2>
+                <button class="modal-close" onclick="closeModal('createModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="projectName">Project Name</label>
+                    <input type="text" id="projectName" placeholder="" data-i18n-placeholder="projectNamePlaceholder">
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="projectImage">Project Image (max 100MB)</label>
+                    <div class="image-upload" id="imageUpload" onclick="document.getElementById('imageInput').click()">
+                        <div class="upload-text" id="uploadText">
+                            <span>📸</span>
+                            <p data-i18n="clickToUpload">Click to upload image</p>
+                        </div>
+                        <input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="targetAmount">Target Amount</label>
+                    <input type="text" id="targetAmount" inputmode="numeric" placeholder="0" onfocus="this.select()" oninput="formatNumberInput(this)">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label data-i18n="savingFrequency">Saving Frequency</label>
+                        <select id="savingFrequency">
+                            <option value="daily" data-i18n="daily">Daily</option>
+                            <option value="weekly" data-i18n="weekly">Weekly</option>
+                            <option value="monthly" data-i18n="monthly">Monthly</option>
+                            <option value="yearly" data-i18n="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="savingAmount">Saving Amount</label>
+                        <input type="text" id="savingAmount" inputmode="numeric" placeholder="0" onfocus="this.select()" oninput="formatNumberInput(this)">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="initialAmount">Initial Savings (optional)</label>
+                    <input type="text" id="initialAmount" inputmode="numeric" placeholder="0" onfocus="this.select()" oninput="formatNumberInput(this)">
+                </div>
+
+                <div class="detail-item" style="background: linear-gradient(135deg, rgba(108,99,255,0.1), rgba(168,85,247,0.1)); margin-top: 10px; padding: 16px; border-radius: 14px;">
+                    <small data-i18n="estimatedCompletion">📅 Estimated Completion</small>
+                    <strong id="estimatedDate" style="font-size: 15px; color: var(--primary);">-</strong>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal('createModal')" data-i18n="cancel">Cancel</button>
+                <button class="btn btn-primary" onclick="saveProject()" id="saveBtn" data-i18n="saveProject">💾 Save Project</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Savings Modal -->
+    <div class="modal-overlay" id="addSavingsModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 data-i18n="addSavings">💰 Add Savings</h2>
+                <button class="modal-close" onclick="closeModal('addSavingsModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label data-i18n="amount">Amount</label>
+                    <input type="text" id="addAmount" inputmode="numeric" placeholder="0" onfocus="this.select()" oninput="formatNumberInput(this)">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="note">Note (optional)</label>
+                    <input type="text" id="addNote" placeholder="" data-i18n-placeholder="notePlaceholder">
+                </div>
+
+                <div id="savingsHistory" style="margin-top: 16px;">
+                    <label style="font-size: 13px; font-weight: 600; margin-bottom: 8px; display: block;" data-i18n="recentHistory">📋 Recent History</label>
+                    <div class="history-list" id="historyList"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="closeModal('addSavingsModal')" data-i18n="cancel">Cancel</button>
+                <button class="btn btn-success" onclick="addSavings()" data-i18n="addSavingsBtn">💰 Add Savings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Confetti Container -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        let projects = JSON.parse(localStorage.getItem('piggyProjects') || '[]');
+        let currentLang = localStorage.getItem('piggyLang') || 'en';
+        let currentCurrency = localStorage.getItem('piggyCurrency') || 'IDR';
+        let currentTheme = localStorage.getItem('piggyTheme') || 'light';
+        let editingProjectId = null;
+        let currentAddProjectId = null;
+        let uploadedImage = null;
+
+        // ==================== CURRENCIES ====================
+        const currencySymbols = {
+            IDR: 'Rp', USD: '$', EUR: '€', GBP: '£', JPY: '¥', KRW: '₩',
+            CNY: '¥', SGD: 'S$', MYR: 'RM', THB: '฿', PHP: '₱', INR: '₹',
+            AUD: 'A$', CAD: 'C$', CHF: 'Fr', SAR: '﷼', AED: 'د.إ', BRL: 'R$',
+            RUB: '₽', TRY: '₺', VND: '₫', TWD: 'NT$', HKD: 'HK$', SEK: 'kr',
+            NOK: 'kr', DKK: 'kr', NZD: 'NZ$', ZAR: 'R', MXN: 'Mex$', PLN: 'zł'
+        };
+
+        // ==================== TRANSLATIONS ====================
+        const translations = {
+            en: {
+                appTitle: 'Smart Piggy Bank',
+                totalProjects: 'Total Projects', totalSaved: 'Total Saved',
+                totalTarget: 'Total Target', completed: 'Completed',
+                noProjects: 'No Savings Projects Yet',
+                noProjectsDesc: 'Start your savings journey! Create your first project and watch your money grow.',
+                createFirst: '✨ Create First Project',
+                newProject: 'New Savings Project', editProject: 'Edit Project',
+                projectName: 'Project Name', projectNamePlaceholder: 'e.g. New Laptop, Holiday Fund...',
+                projectImage: 'Project Image (max 100MB)',
+                clickToUpload: 'Click to upload image',
+                targetAmount: 'Target Amount', savingFrequency: 'Saving Frequency',
+                savingAmount: 'Saving Amount', initialAmount: 'Initial Savings (optional)',
+                estimatedCompletion: '📅 Estimated Completion',
+                cancel: 'Cancel', saveProject: '💾 Save Project',
+                addSavings: '💰 Add Savings', amount: 'Amount',
+                note: 'Note (optional)', notePlaceholder: 'e.g. Weekly savings...',
+                recentHistory: '📋 Recent History', addSavingsBtn: '💰 Add Savings',
+                daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly', yearly: 'Yearly',
+                saved: 'Saved', target: 'Target', frequency: 'Frequency',
+                perDay: '/day', perWeek: '/week', perMonth: '/month', perYear: '/year',
+                estDate: 'Est. Date', addFunds: '💰 Add', delete: '🗑️',
+                projectCreated: 'Project created successfully! 🎉',
+                projectUpdated: 'Project updated successfully! ✏️',
+                projectDeleted: 'Project deleted! 🗑️',
+                savingsAdded: 'Savings added successfully! 💰',
+                goalReached: '🎉 Congratulations! Goal reached!',
+                deleteConfirm: 'Are you sure you want to delete this project?',
+                fillRequired: 'Please fill in all required fields!',
+                imageTooLarge: 'Image must be less than 100MB!',
+                completedLabel: '✅ COMPLETED',
+                remaining: 'Remaining',
+                editBtn: '✏️ Edit',
+                of: 'of'
+            },
+            id: {
+                appTitle: 'Celengan Pintar',
+                totalProjects: 'Total Proyek', totalSaved: 'Total Ditabung',
+                totalTarget: 'Total Target', completed: 'Selesai',
+                noProjects: 'Belum Ada Proyek Tabungan',
+                noProjectsDesc: 'Mulai perjalanan menabungmu! Buat proyek pertamamu dan lihat uangmu tumbuh.',
+                createFirst: '✨ Buat Proyek Pertama',
+                newProject: 'Proyek Tabungan Baru', editProject: 'Edit Proyek',
+                projectName: 'Nama Proyek', projectNamePlaceholder: 'cth. Laptop Baru, Dana Liburan...',
+                projectImage: 'Gambar Proyek (maks 100MB)',
+                clickToUpload: 'Klik untuk unggah gambar',
+                targetAmount: 'Jumlah Target', savingFrequency: 'Frekuensi Menabung',
+                savingAmount: 'Jumlah Tabungan', initialAmount: 'Tabungan Awal (opsional)',
+                estimatedCompletion: '📅 Perkiraan Selesai',
+                cancel: 'Batal', saveProject: '💾 Simpan Proyek',
+                addSavings: '💰 Tambah Tabungan', amount: 'Jumlah',
+                note: 'Catatan (opsional)', notePlaceholder: 'cth. Tabungan mingguan...',
+                recentHistory: '📋 Riwayat Terbaru', addSavingsBtn: '💰 Tambah Tabungan',
+                daily: 'Harian', weekly: 'Mingguan', monthly: 'Bulanan', yearly: 'Tahunan',
+                saved: 'Ditabung', target: 'Target', frequency: 'Frekuensi',
+                perDay: '/hari', perWeek: '/minggu', perMonth: '/bulan', perYear: '/tahun',
+                estDate: 'Perkiraan', addFunds: '💰 Tambah', delete: '🗑️',
+                projectCreated: 'Proyek berhasil dibuat! 🎉',
+                projectUpdated: 'Proyek berhasil diperbarui! ✏️',
+                projectDeleted: 'Proyek dihapus! 🗑️',
+                savingsAdded: 'Tabungan berhasil ditambahkan! 💰',
+                goalReached: '🎉 Selamat! Target tercapai!',
+                deleteConfirm: 'Yakin ingin menghapus proyek ini?',
+                fillRequired: 'Harap isi semua kolom yang diperlukan!',
+                imageTooLarge: 'Gambar harus kurang dari 100MB!',
+                completedLabel: '✅ SELESAI',
+                remaining: 'Sisa',
+                editBtn: '✏️ Edit',
+                of: 'dari'
+            },
+            ja: {
+                appTitle: 'スマート貯金箱',
+                totalProjects: '総プロジェクト', totalSaved: '総貯金額',
+                totalTarget: '総目標', completed: '完了',
+                noProjects: '貯金プロジェクトがありません',
+                noProjectsDesc: '貯金の旅を始めましょう！最初のプロジェクトを作成してください。',
+                createFirst: '✨ 最初のプロジェクトを作成',
+                newProject: '新しい貯金プロジェクト', editProject: 'プロジェクトを編集',
+                projectName: 'プロジェクト名', projectNamePlaceholder: '例: 新しいノートパソコン...',
+                projectImage: 'プロジェクト画像 (最大100MB)',
+                clickToUpload: 'クリックして画像をアップロード',
+                targetAmount: '目標金額', savingFrequency: '貯金頻度',
+                savingAmount: '貯金額', initialAmount: '初期貯金（任意）',
+                estimatedCompletion: '📅 完了予定日',
+                cancel: 'キャンセル', saveProject: '💾 保存',
+                addSavings: '💰 貯金を追加', amount: '金額',
+                note: 'メモ（任意）', notePlaceholder: '例: 週の貯金...',
+                recentHistory: '📋 最近の履歴', addSavingsBtn: '💰 貯金を追加',
+                daily: '毎日', weekly: '毎週', monthly: '毎月', yearly: '毎年',
+                saved: '貯金済み', target: '目標', frequency: '頻度',
+                perDay: '/日', perWeek: '/週', perMonth: '/月', perYear: '/年',
+                estDate: '予定日', addFunds: '💰 追加', delete: '🗑️',
+                projectCreated: 'プロジェクトが作成されました！🎉',
+                projectUpdated: 'プロジェクトが更新されました！✏️',
+                projectDeleted: 'プロジェクトが削除されました！🗑️',
+                savingsAdded: '貯金が追加されました！💰',
+                goalReached: '🎉 おめでとうございます！目標達成！',
+                deleteConfirm: 'このプロジェクトを削除しますか？',
+                fillRequired: '必須項目を入力してください！',
+                imageTooLarge: '画像は100MB以下にしてください！',
+                completedLabel: '✅ 完了', remaining: '残り', editBtn: '✏️ 編集', of: '/'
+            },
+            ko: {
+                appTitle: '스마트 저금통', totalProjects: '총 프로젝트', totalSaved: '총 저축',
+                totalTarget: '총 목표', completed: '완료',
+                noProjects: '저축 프로젝트가 없습니다',
+                noProjectsDesc: '저축 여정을 시작하세요! 첫 번째 프로젝트를 만들어보세요.',
+                createFirst: '✨ 첫 프로젝트 만들기',
+                newProject: '새 저축 프로젝트', editProject: '프로젝트 편집',
+                projectName: '프로젝트 이름', projectNamePlaceholder: '예: 새 노트북...',
+                projectImage: '프로젝트 이미지 (최대 100MB)', clickToUpload: '클릭하여 이미지 업로드',
+                targetAmount: '목표 금액', savingFrequency: '저축 빈도',
+                savingAmount: '저축 금액', initialAmount: '초기 저축 (선택)',
+                estimatedCompletion: '📅 예상 완료일',
+                cancel: '취소', saveProject: '💾 저장',
+                addSavings: '💰 저축 추가', amount: '금액',
+                note: '메모 (선택)', notePlaceholder: '예: 주간 저축...',
+                recentHistory: '📋 최근 기록', addSavingsBtn: '💰 저축 추가',
+                daily: '매일', weekly: '매주', monthly: '매월', yearly: '매년',
+                saved: '저축', target: '목표', frequency: '빈도',
+                perDay: '/일', perWeek: '/주', perMonth: '/월', perYear: '/년',
+                estDate: '예상일', addFunds: '💰 추가', delete: '🗑️',
+                projectCreated: '프로젝트가 생성되었습니다! 🎉', projectUpdated: '프로젝트가 수정되었습니다! ✏️',
+                projectDeleted: '프로젝트가 삭제되었습니다! 🗑️', savingsAdded: '저축이 추가되었습니다! 💰',
+                goalReached: '🎉 축하합니다! 목표 달성!',
+                deleteConfirm: '이 프로젝트를 삭제하시겠습니까?',
+                fillRequired: '필수 항목을 입력해주세요!', imageTooLarge: '이미지는 100MB 이하여야 합니다!',
+                completedLabel: '✅ 완료', remaining: '남은', editBtn: '✏️ 편집', of: '/'
+            },
+            zh: {
+                appTitle: '智能存钱罐', totalProjects: '总项目', totalSaved: '总存款',
+                totalTarget: '总目标', completed: '已完成',
+                noProjects: '还没有储蓄项目', noProjectsDesc: '开始你的储蓄之旅！创建你的第一个项目。',
+                createFirst: '✨ 创建第一个项目', newProject: '新储蓄项目', editProject: '编辑项目',
+                projectName: '项目名称', projectNamePlaceholder: '例如：新笔记本电脑...',
+                projectImage: '项目图片（最大100MB）', clickToUpload: '点击上传图片',
+                targetAmount: '目标金额', savingFrequency: '储蓄频率', savingAmount: '储蓄金额',
+                initialAmount: '初始存款（可选）', estimatedCompletion: '📅 预计完成日期',
+                cancel: '取消', saveProject: '💾 保存', addSavings: '💰 添加存款', amount: '金额',
+                note: '备注（可选）', notePlaceholder: '例如：每周存款...', recentHistory: '📋 最近记录',
+                addSavingsBtn: '💰 添加存款', daily: '每天', weekly: '每周', monthly: '每月', yearly: '每年',
+                saved: '已存', target: '目标', frequency: '频率',
+                perDay: '/天', perWeek: '/周', perMonth: '/月', perYear: '/年',
+                estDate: '预计日期', addFunds: '💰 添加', delete: '🗑️',
+                projectCreated: '项目创建成功！🎉', projectUpdated: '项目更新成功！✏️',
+                projectDeleted: '项目已删除！🗑️', savingsAdded: '存款添加成功！💰',
+                goalReached: '🎉 恭喜！目标达成！', deleteConfirm: '确定要删除此项目吗？',
+                fillRequired: '请填写所有必填字段！', imageTooLarge: '图片必须小于100MB！',
+                completedLabel: '✅ 已完成', remaining: '剩余', editBtn: '✏️ 编辑', of: '/'
+            },
+            es: {
+                appTitle: 'Alcancía Inteligente', totalProjects: 'Total Proyectos', totalSaved: 'Total Ahorrado',
+                totalTarget: 'Meta Total', completed: 'Completado',
+                noProjects: 'Sin Proyectos de Ahorro', noProjectsDesc: '¡Comienza tu viaje de ahorro! Crea tu primer proyecto.',
+                createFirst: '✨ Crear Primer Proyecto', newProject: 'Nuevo Proyecto de Ahorro', editProject: 'Editar Proyecto',
+                projectName: 'Nombre del Proyecto', projectNamePlaceholder: 'ej. Laptop Nueva, Fondo Vacaciones...',
+                projectImage: 'Imagen del Proyecto (máx 100MB)', clickToUpload: 'Haz clic para subir imagen',
+                targetAmount: 'Monto Objetivo', savingFrequency: 'Frecuencia de Ahorro', savingAmount: 'Monto de Ahorro',
+                initialAmount: 'Ahorro Inicial (opcional)', estimatedCompletion: '📅 Fecha Estimada',
+                cancel: 'Cancelar', saveProject: '💾 Guardar', addSavings: '💰 Añadir Ahorro', amount: 'Monto',
+                note: 'Nota (opcional)', notePlaceholder: 'ej. Ahorro semanal...', recentHistory: '📋 Historial Reciente',
+                addSavingsBtn: '💰 Añadir Ahorro', daily: 'Diario', weekly: 'Semanal', monthly: 'Mensual', yearly: 'Anual',
+                saved: 'Ahorrado', target: 'Meta', frequency: 'Frecuencia',
+                perDay: '/día', perWeek: '/sem', perMonth: '/mes', perYear: '/año',
+                estDate: 'Fecha Est.', addFunds: '💰 Añadir', delete: '🗑️',
+                projectCreated: '¡Proyecto creado! 🎉', projectUpdated: '¡Proyecto actualizado! ✏️',
+                projectDeleted: '¡Proyecto eliminado! 🗑️', savingsAdded: '¡Ahorro añadido! 💰',
+                goalReached: '🎉 ¡Felicidades! ¡Meta alcanzada!', deleteConfirm: '¿Seguro que deseas eliminar?',
+                fillRequired: '¡Completa todos los campos!', imageTooLarge: '¡La imagen debe ser menor a 100MB!',
+                completedLabel: '✅ COMPLETADO', remaining: 'Restante', editBtn: '✏️ Editar', of: 'de'
+            },
+            fr: {
+                appTitle: 'Tirelire Intelligente', totalProjects: 'Total Projets', totalSaved: 'Total Épargné',
+                totalTarget: 'Objectif Total', completed: 'Terminé',
+                noProjects: "Aucun Projet d'Épargne", noProjectsDesc: "Commencez votre parcours d'épargne!",
+                createFirst: '✨ Créer le Premier Projet', newProject: "Nouveau Projet d'Épargne", editProject: 'Modifier le Projet',
+                projectName: 'Nom du Projet', projectNamePlaceholder: 'ex. Nouveau PC, Vacances...',
+                projectImage: 'Image du Projet (max 100Mo)', clickToUpload: 'Cliquez pour télécharger',
+                targetAmount: 'Montant Cible', savingFrequency: "Fréquence d'Épargne", savingAmount: "Montant d'Épargne",
+                initialAmount: 'Épargne Initiale (optionnel)', estimatedCompletion: '📅 Date Estimée',
+                cancel: 'Annuler', saveProject: '💾 Sauvegarder', addSavings: '💰 Ajouter Épargne', amount: 'Montant',
+                note: 'Note (optionnel)', notePlaceholder: 'ex. Épargne hebdomadaire...', recentHistory: '📋 Historique Récent',
+                addSavingsBtn: '💰 Ajouter', daily: 'Quotidien', weekly: 'Hebdomadaire', monthly: 'Mensuel', yearly: 'Annuel',
+                saved: 'Épargné', target: 'Objectif', frequency: 'Fréquence',
+                perDay: '/jour', perWeek: '/sem', perMonth: '/mois', perYear: '/an',
+                estDate: 'Date Est.', addFunds: '💰 Ajouter', delete: '🗑️',
+                projectCreated: 'Projet créé! 🎉', projectUpdated: 'Projet mis à jour! ✏️',
+                projectDeleted: 'Projet supprimé! 🗑️', savingsAdded: 'Épargne ajoutée! 💰',
+                goalReached: '🎉 Félicitations! Objectif atteint!', deleteConfirm: 'Voulez-vous vraiment supprimer?',
+                fillRequired: 'Veuillez remplir tous les champs!', imageTooLarge: "L'image doit être inférieure à 100Mo!",
+                completedLabel: '✅ TERMINÉ', remaining: 'Restant', editBtn: '✏️ Modifier', of: 'de'
+            },
+            de: {
+                appTitle: 'Smartes Sparschwein', totalProjects: 'Gesamt Projekte', totalSaved: 'Gesamt Gespart',
+                totalTarget: 'Gesamt Ziel', completed: 'Abgeschlossen',
+                noProjects: 'Keine Sparprojekte', noProjectsDesc: 'Starten Sie Ihre Sparreise!',
+                createFirst: '✨ Erstes Projekt erstellen', newProject: 'Neues Sparprojekt', editProject: 'Projekt bearbeiten',
+                projectName: 'Projektname', projectNamePlaceholder: 'z.B. Neuer Laptop...',
+                projectImage: 'Projektbild (max 100MB)', clickToUpload: 'Klicken zum Hochladen',
+                targetAmount: 'Zielbetrag', savingFrequency: 'Sparhäufigkeit', savingAmount: 'Sparbetrag',
+                initialAmount: 'Anfangsersparnisse (optional)', estimatedCompletion: '📅 Voraussichtliches Datum',
+                cancel: 'Abbrechen', saveProject: '💾 Speichern', addSavings: '💰 Sparen hinzufügen', amount: 'Betrag',
+                note: 'Notiz (optional)', notePlaceholder: 'z.B. Wöchentliches Sparen...', recentHistory: '📋 Letzte Historie',
+                addSavingsBtn: '💰 Hinzufügen', daily: 'Täglich', weekly: 'Wöchentlich', monthly: 'Monatlich', yearly: 'Jährlich',
+                saved: 'Gespart', target: 'Ziel', frequency: 'Häufigkeit',
+                perDay: '/Tag', perWeek: '/Woche', perMonth: '/Monat', perYear: '/Jahr',
+                estDate: 'Vorr. Datum', addFunds: '💰 Hinzuf.', delete: '🗑️',
+                projectCreated: 'Projekt erstellt! 🎉', projectUpdated: 'Projekt aktualisiert! ✏️',
+                projectDeleted: 'Projekt gelöscht! 🗑️', savingsAdded: 'Sparen hinzugefügt! 💰',
+                goalReached: '🎉 Herzlichen Glückwunsch! Ziel erreicht!', deleteConfirm: 'Möchten Sie dieses Projekt wirklich löschen?',
+                fillRequired: 'Bitte füllen Sie alle Pflichtfelder aus!', imageTooLarge: 'Bild muss kleiner als 100MB sein!',
+                completedLabel: '✅ ABGESCHLOSSEN', remaining: 'Verbleibend', editBtn: '✏️ Bearbeiten', of: 'von'
+            },
+            pt: {
+                appTitle: 'Cofrinho Inteligente', totalProjects: 'Total Projetos', totalSaved: 'Total Poupado',
+                totalTarget: 'Meta Total', completed: 'Concluído', noProjects: 'Nenhum Projeto de Poupança',
+                noProjectsDesc: 'Comece sua jornada de poupança!', createFirst: '✨ Criar Primeiro Projeto',
+                newProject: 'Novo Projeto de Poupança', editProject: 'Editar Projeto', projectName: 'Nome do Projeto',
+                projectNamePlaceholder: 'ex. Notebook Novo...', projectImage: 'Imagem do Projeto (máx 100MB)',
+                clickToUpload: 'Clique para enviar imagem', targetAmount: 'Valor Alvo', savingFrequency: 'Frequência',
+                savingAmount: 'Valor da Poupança', initialAmount: 'Poupança Inicial (opcional)',
+                estimatedCompletion: '📅 Data Estimada', cancel: 'Cancelar', saveProject: '💾 Salvar',
+                addSavings: '💰 Adicionar Poupança', amount: 'Valor', note: 'Nota (opcional)',
+                notePlaceholder: 'ex. Poupança semanal...', recentHistory: '📋 Histórico Recente',
+                addSavingsBtn: '💰 Adicionar', daily: 'Diário', weekly: 'Semanal', monthly: 'Mensal', yearly: 'Anual',
+                saved: 'Poupado', target: 'Meta', frequency: 'Frequência',
+                perDay: '/dia', perWeek: '/sem', perMonth: '/mês', perYear: '/ano',
+                estDate: 'Data Est.', addFunds: '💰 Adicionar', delete: '🗑️',
+                projectCreated: 'Projeto criado! 🎉', projectUpdated: 'Projeto atualizado! ✏️',
+                projectDeleted: 'Projeto excluído! 🗑️', savingsAdded: 'Poupança adicionada! 💰',
+                goalReached: '🎉 Parabéns! Meta alcançada!', deleteConfirm: 'Tem certeza que deseja excluir?',
+                fillRequired: 'Preencha todos os campos!', imageTooLarge: 'Imagem deve ser menor que 100MB!',
+                completedLabel: '✅ CONCLUÍDO', remaining: 'Restante', editBtn: '✏️ Editar', of: 'de'
+            },
+            ru: {
+                appTitle: 'Умная Копилка', totalProjects: 'Всего Проектов', totalSaved: 'Всего Накоплено',
+                totalTarget: 'Общая Цель', completed: 'Завершено', noProjects: 'Нет проектов накоплений',
+                noProjectsDesc: 'Начните свой путь накопления!', createFirst: '✨ Создать Первый Проект',
+                newProject: 'Новый Проект Накоплений', editProject: 'Редактировать Проект', projectName: 'Название Проекта',
+                projectNamePlaceholder: 'напр. Новый Ноутбук...', projectImage: 'Изображение (макс 100МБ)',
+                clickToUpload: 'Нажмите для загрузки', targetAmount: 'Целевая Сумма', savingFrequency: 'Частота',
+                savingAmount: 'Сумма Накопления', initialAmount: 'Начальные Накопления (необязательно)',
+                estimatedCompletion: '📅 Ожидаемая Дата', cancel: 'Отмена', saveProject: '💾 Сохранить',
+                addSavings: '💰 Добавить', amount: 'Сумма', note: 'Заметка (необязательно)',
+                notePlaceholder: 'напр. Еженедельные накопления...', recentHistory: '📋 История',
+                addSavingsBtn: '💰 Добавить', daily: 'Ежедневно', weekly: 'Еженедельно', monthly: 'Ежемесячно', yearly: 'Ежегодно',
+                saved: 'Накоплено', target: 'Цель', frequency: 'Частота',
+                perDay: '/день', perWeek: '/нед', perMonth: '/мес', perYear: '/год',
+                estDate: 'Ожид. Дата', addFunds: '💰 Доб.', delete: '🗑️',
+                projectCreated: 'Проект создан! 🎉', projectUpdated: 'Проект обновлён! ✏️',
+                projectDeleted: 'Проект удалён! 🗑️', savingsAdded: 'Накопления добавлены! 💰',
+                goalReached: '🎉 Поздравляем! Цель достигнута!', deleteConfirm: 'Вы уверены, что хотите удалить?',
+                fillRequired: 'Заполните все обязательные поля!', imageTooLarge: 'Изображение должно быть менее 100МБ!',
+                completedLabel: '✅ ЗАВЕРШЕНО', remaining: 'Осталось', editBtn: '✏️ Ред.', of: 'из'
+            },
+            ar: {
+                appTitle: 'حصالة ذكية', totalProjects: 'إجمالي المشاريع', totalSaved: 'إجمالي المدخرات',
+                totalTarget: 'إجمالي الهدف', completed: 'مكتمل', noProjects: 'لا توجد مشاريع ادخار',
+                noProjectsDesc: 'ابدأ رحلة الادخار!', createFirst: '✨ إنشاء أول مشروع',
+                newProject: 'مشروع ادخار جديد', editProject: 'تعديل المشروع', projectName: 'اسم المشروع',
+                projectNamePlaceholder: 'مثال: لابتوب جديد...', projectImage: 'صورة المشروع (حد أقصى 100 ميجابايت)',
+                clickToUpload: 'انقر لرفع صورة', targetAmount: 'المبلغ المستهدف', savingFrequency: 'تكرار الادخار',
+                savingAmount: 'مبلغ الادخار', initialAmount: 'مدخرات أولية (اختياري)',
+                estimatedCompletion: '📅 تاريخ الإنجاز المتوقع', cancel: 'إلغاء', saveProject: '💾 حفظ',
+                addSavings: '💰 إضافة مدخرات', amount: 'المبلغ', note: 'ملاحظة (اختياري)',
+                notePlaceholder: 'مثال: ادخار أسبوعي...', recentHistory: '📋 السجل الأخير',
+                addSavingsBtn: '💰 إضافة', daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري', yearly: 'سنوي',
+                saved: 'تم الادخار', target: 'الهدف', frequency: 'التكرار',
+                perDay: '/يوم', perWeek: '/أسبوع', perMonth: '/شهر', perYear: '/سنة',
+                estDate: 'التاريخ المتوقع', addFunds: '💰 إضافة', delete: '🗑️',
+                projectCreated: 'تم إنشاء المشروع! 🎉', projectUpdated: 'تم تحديث المشروع! ✏️',
+                projectDeleted: 'تم حذف المشروع! 🗑️', savingsAdded: 'تمت إضافة المدخرات! 💰',
+                goalReached: '🎉 مبروك! تم تحقيق الهدف!', deleteConfirm: 'هل أنت متأكد من الحذف؟',
+                fillRequired: 'يرجى ملء جميع الحقول!', imageTooLarge: 'يجب أن تكون الصورة أقل من 100 ميجابايت!',
+                completedLabel: '✅ مكتمل', remaining: 'المتبقي', editBtn: '✏️ تعديل', of: 'من'
+            },
+            hi: {
+                appTitle: 'स्मार्ट गुल्लक', totalProjects: 'कुल प्रोजेक्ट', totalSaved: 'कुल बचत',
+                totalTarget: 'कुल लक्ष्य', completed: 'पूर्ण', noProjects: 'कोई बचत प्रोजेक्ट नहीं',
+                noProjectsDesc: 'अपनी बचत यात्रा शुरू करें!', createFirst: '✨ पहला प्रोजेक्ट बनाएं',
+                newProject: 'नया बचत प्रोजेक्ट', editProject: 'प्रोजेक्ट संपादित करें', projectName: 'प्रोजेक्ट का नाम',
+                projectNamePlaceholder: 'जैसे: नया लैपटॉप...', projectImage: 'प्रोजेक्ट छवि (अधिकतम 100MB)',
+                clickToUpload: 'छवि अपलोड करने के लिए क्लिक करें', targetAmount: 'लक्ष्य राशि', savingFrequency: 'बचत आवृत्ति',
+                savingAmount: 'बचत राशि', initialAmount: 'प्रारंभिक बचत (वैकल्पिक)',
+                estimatedCompletion: '📅 अनुमानित पूर्णता', cancel: 'रद्द करें', saveProject: '💾 सहेजें',
+                addSavings: '💰 बचत जोड़ें', amount: 'राशि', note: 'नोट (वैकल्पिक)',
+                notePlaceholder: 'जैसे: साप्ताहिक बचत...', recentHistory: '📋 हालिया इतिहास',
+                addSavingsBtn: '💰 जोड़ें', daily: 'दैनिक', weekly: 'साप्ताहिक', monthly: 'मासिक', yearly: 'वार्षिक',
+                saved: 'बचाया', target: 'लक्ष्य', frequency: 'आवृत्ति',
+                perDay: '/दिन', perWeek: '/सप्ताह', perMonth: '/महीना', perYear: '/वर्ष',
+                estDate: 'अनु. तारीख', addFunds: '💰 जोड़ें', delete: '🗑️',
+                projectCreated: 'प्रोजेक्ट बनाया गया! 🎉', projectUpdated: 'प्रोजेक्ट अपडेट किया! ✏️',
+                projectDeleted: 'प्रोजेक्ट हटाया गया! 🗑️', savingsAdded: 'बचत जोड़ी गई! 💰',
+                goalReached: '🎉 बधाई! लक्ष्य प्राप्त!', deleteConfirm: 'क्या आप इसे हटाना चाहते हैं?',
+                fillRequired: 'सभी आवश्यक फ़ील्ड भरें!', imageTooLarge: 'छवि 100MB से कम होनी चाहिए!',
+                completedLabel: '✅ पूर्ण', remaining: 'शेष', editBtn: '✏️ संपादन', of: '/'
+            },
+            th: {
+                appTitle: 'กระปุกออมสินอัจฉริยะ', totalProjects: 'โปรเจกต์ทั้งหมด', totalSaved: 'ออมไปแล้ว',
+                totalTarget: 'เป้าหมายรวม', completed: 'สำเร็จ', noProjects: 'ยังไม่มีโปรเจกต์ออมเงิน',
+                noProjectsDesc: 'เริ่มต้นการออมเงินของคุณ!', createFirst: '✨ สร้างโปรเจกต์แรก',
+                newProject: 'โปรเจกต์ออมเงินใหม่', editProject: 'แก้ไขโปรเจกต์', projectName: 'ชื่อโปรเจกต์',
+                projectNamePlaceholder: 'เช่น แล็ปท็อปใหม่...', projectImage: 'รูปภาพโปรเจกต์ (สูงสุด 100MB)',
+                clickToUpload: 'คลิกเพื่ออัปโหลดรูป', targetAmount: 'จำนวนเป้าหมาย', savingFrequency: 'ความถี่การออม',
+                savingAmount: 'จำนวนเงินออม', initialAmount: 'เงินออมเริ่มต้น (ไม่บังคับ)',
+                estimatedCompletion: '📅 วันที่คาดว่าจะเสร็จ', cancel: 'ยกเลิก', saveProject: '💾 บันทึก',
+                addSavings: '💰 เพิ่มเงินออม', amount: 'จำนวนเงิน', note: 'บันทึก (ไม่บังคับ)',
+                notePlaceholder: 'เช่น ออมรายสัปดาห์...', recentHistory: '📋 ประวัติล่าสุด',
+                addSavingsBtn: '💰 เพิ่ม', daily: 'รายวัน', weekly: 'รายสัปดาห์', monthly: 'รายเดือน', yearly: 'รายปี',
+                saved: 'ออมแล้ว', target: 'เป้าหมาย', frequency: 'ความถี่',
+                perDay: '/วัน', perWeek: '/สัปดาห์', perMonth: '/เดือน', perYear: '/ปี',
+                estDate: 'วันที่คาด', addFunds: '💰 เพิ่ม', delete: '🗑️',
+                projectCreated: 'สร้างโปรเจกต์แล้ว! 🎉', projectUpdated: 'อัปเดตโปรเจกต์แล้ว! ✏️',
+                projectDeleted: 'ลบโปรเจกต์แล้ว! 🗑️', savingsAdded: 'เพิ่มเงินออมแล้ว! 💰',
+                goalReached: '🎉 ยินดีด้วย! ถึงเป้าหมายแล้ว!', deleteConfirm: 'คุณแน่ใจหรือไม่ที่จะลบ?',
+                fillRequired: 'กรุณากรอกข้อมูลให้ครบ!', imageTooLarge: 'รูปภาพต้องน้อยกว่า 100MB!',
+                completedLabel: '✅ สำเร็จ', remaining: 'เหลือ', editBtn: '✏️ แก้ไข', of: '/'
+            },
+            vi: {
+                appTitle: 'Heo Đất Thông Minh', totalProjects: 'Tổng Dự Án', totalSaved: 'Tổng Tiết Kiệm',
+                totalTarget: 'Tổng Mục Tiêu', completed: 'Hoàn Thành', noProjects: 'Chưa Có Dự Án Tiết Kiệm',
+                noProjectsDesc: 'Bắt đầu hành trình tiết kiệm!', createFirst: '✨ Tạo Dự Án Đầu Tiên',
+                newProject: 'Dự Án Tiết Kiệm Mới', editProject: 'Sửa Dự Án', projectName: 'Tên Dự Án',
+                projectNamePlaceholder: 'vd. Laptop Mới...', projectImage: 'Hình Ảnh (tối đa 100MB)',
+                clickToUpload: 'Nhấn để tải ảnh lên', targetAmount: 'Số Tiền Mục Tiêu', savingFrequency: 'Tần Suất',
+                savingAmount: 'Số Tiền Tiết Kiệm', initialAmount: 'Tiết Kiệm Ban Đầu (tùy chọn)',
+                estimatedCompletion: '📅 Ngày Dự Kiến', cancel: 'Hủy', saveProject: '💾 Lưu',
+                addSavings: '💰 Thêm Tiết Kiệm', amount: 'Số Tiền', note: 'Ghi Chú (tùy chọn)',
+                notePlaceholder: 'vd. Tiết kiệm hàng tuần...', recentHistory: '📋 Lịch Sử Gần Đây',
+                addSavingsBtn: '💰 Thêm', daily: 'Hàng Ngày', weekly: 'Hàng Tuần', monthly: 'Hàng Tháng', yearly: 'Hàng Năm',
+                saved: 'Đã Tiết Kiệm', target: 'Mục Tiêu', frequency: 'Tần Suất',
+                perDay: '/ngày', perWeek: '/tuần', perMonth: '/tháng', perYear: '/năm',
+                estDate: 'Ngày DK', addFunds: '💰 Thêm', delete: '🗑️',
+                projectCreated: 'Đã tạo dự án! 🎉', projectUpdated: 'Đã cập nhật! ✏️',
+                projectDeleted: 'Đã xóa! 🗑️', savingsAdded: 'Đã thêm tiết kiệm! 💰',
+                goalReached: '🎉 Chúc mừng! Đạt mục tiêu!', deleteConfirm: 'Bạn có chắc muốn xóa?',
+                fillRequired: 'Vui lòng điền đầy đủ!', imageTooLarge: 'Ảnh phải nhỏ hơn 100MB!',
+                completedLabel: '✅ HOÀN THÀNH', remaining: 'Còn Lại', editBtn: '✏️ Sửa', of: '/'
+            },
+            tr: {
+                appTitle: 'Akıllı Kumbara', totalProjects: 'Toplam Proje', totalSaved: 'Toplam Birikim',
+                totalTarget: 'Toplam Hedef', completed: 'Tamamlandı', noProjects: 'Henüz Birikim Projesi Yok',
+                noProjectsDesc: 'Birikim yolculuğunuza başlayın!', createFirst: '✨ İlk Projeyi Oluştur',
+                newProject: 'Yeni Birikim Projesi', editProject: 'Projeyi Düzenle', projectName: 'Proje Adı',
+                projectNamePlaceholder: 'örn. Yeni Laptop...', projectImage: 'Proje Resmi (maks 100MB)',
+                clickToUpload: 'Resim yüklemek için tıklayın', targetAmount: 'Hedef Tutar', savingFrequency: 'Birikim Sıklığı',
+                savingAmount: 'Birikim Tutarı', initialAmount: 'Başlangıç Birikimleri (isteğe bağlı)',
+                estimatedCompletion: '📅 Tahmini Tarih', cancel: 'İptal', saveProject: '💾 Kaydet',
+                addSavings: '💰 Birikim Ekle', amount: 'Tutar', note: 'Not (isteğe bağlı)',
+                notePlaceholder: 'örn. Haftalık birikim...', recentHistory: '📋 Son Geçmiş',
+                addSavingsBtn: '💰 Ekle', daily: 'Günlük', weekly: 'Haftalık', monthly: 'Aylık', yearly: 'Yıllık',
+                saved: 'Biriktirilen', target: 'Hedef', frequency: 'Sıklık',
+                perDay: '/gün', perWeek: '/hafta', perMonth: '/ay', perYear: '/yıl',
+                estDate: 'Tah. Tarih', addFunds: '💰 Ekle', delete: '🗑️',
+                projectCreated: 'Proje oluşturuldu! 🎉', projectUpdated: 'Proje güncellendi! ✏️',
+                projectDeleted: 'Proje silindi! 🗑️', savingsAdded: 'Birikim eklendi! 💰',
+                goalReached: '🎉 Tebrikler! Hedefe ulaşıldı!', deleteConfirm: 'Bu projeyi silmek istediğinizden emin misiniz?',
+                fillRequired: 'Lütfen tüm alanları doldurun!', imageTooLarge: 'Resim 100MB\'den küçük olmalı!',
+                completedLabel: '✅ TAMAMLANDI', remaining: 'Kalan', editBtn: '✏️ Düzenle', of: '/'
+            }
+        };
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.getElementById('langSelect').value = currentLang;
+            document.getElementById('currencySelect').value = currentCurrency;
+            document.getElementById('themeBtn').textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+            createParticles();
+            applyTranslations();
+            renderProjects();
+            updateStats();
+            setupEstimationListeners();
+        }
+
+        // ==================== PARTICLES ====================
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const emojis = ['💰', '🪙', '💵', '💎', '⭐', '🌟', '💲', '🏦'];
+            for (let i = 0; i < 20; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                p.style.left = Math.random() * 100 + '%';
+                p.style.animationDelay = Math.random() * 15 + 's';
+                p.style.animationDuration = (10 + Math.random() * 10) + 's';
+                p.style.fontSize = (14 + Math.random() * 20) + 'px';
+                container.appendChild(p);
+            }
+        }
+
+        // ==================== THEME ====================
+        function toggleTheme() {
+            currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', currentTheme);
+            document.getElementById('themeBtn').textContent = currentTheme === 'dark' ? '☀️' : '🌙';
+            localStorage.setItem('piggyTheme', currentTheme);
+        }
+
+        // ==================== LANGUAGE ====================
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('piggyLang', lang);
+            applyTranslations();
+            renderProjects();
+        }
+
+        function t(key) {
+            return (translations[currentLang] && translations[currentLang][key]) || translations['en'][key] || key;
+        }
+
+        function applyTranslations() {
+            document.getElementById('appTitle').textContent = t('appTitle');
+            document.title = '💰 ' + t('appTitle');
+
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.textContent = t(key);
+            });
+
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                el.placeholder = t(key);
+            });
+
+            // Update frequency options
+            const freqSelect = document.getElementById('savingFrequency');
+            if (freqSelect) {
+                Array.from(freqSelect.options).forEach(opt => {
+                    const key = opt.getAttribute('data-i18n');
+                    if (key) opt.textContent = t(key);
+                });
+            }
+        }
+
+        // ==================== CURRENCY ====================
+        function changeCurrency(currency) {
+            currentCurrency = currency;
+            localStorage.setItem('piggyCurrency', currency);
+            renderProjects();
+            updateStats();
+        }
+
+        function formatCurrency(amount) {
+            const symbol = currencySymbols[currentCurrency] || currentCurrency;
+            const formatted = Number(amount).toLocaleString('id-ID');
+            return symbol + ' ' + formatted;
+        }
+
+        function formatNumberWithDots(num) {
+            return Number(num).toLocaleString('id-ID');
+        }
+
+        function formatNumberInput(input) {
+            let value = input.value.replace(/\D/g, '');
+            if (value) {
+                input.value = Number(value).toLocaleString('id-ID');
+            }
+            updateEstimation();
+        }
+
+        function parseFormattedNumber(str) {
+            if (!str) return 0;
+            return parseInt(str.replace(/\D/g, '')) || 0;
+        }
+
+        // ==================== ESTIMATION ====================
+        function setupEstimationListeners() {
+            ['targetAmount', 'savingAmount', 'savingFrequency', 'initialAmount'].forEach(id => {
+                document.getElementById(id).addEventListener('input', updateEstimation);
+                document.getElementById(id).addEventListener('change', updateEstimation);
+            });
+        }
+
+        function updateEstimation() {
+            const target = parseFormattedNumber(document.getElementById('targetAmount').value);
+            const savingAmt = parseFormattedNumber(document.getElementById('savingAmount').value);
+            const freq = document.getElementById('savingFrequency').value;
+            const initial = parseFormattedNumber(document.getElementById('initialAmount').value);
+
+            const estEl = document.getElementById('estimatedDate');
+
+            if (!target || !savingAmt || target <= initial) {
+                estEl.textContent = '-';
+                return;
+            }
+
+            const remaining = target - initial;
+            let days;
+
+            switch (freq) {
+                case 'daily': days = Math.ceil(remaining / savingAmt); break;
+                case 'weekly': days = Math.ceil(remaining / savingAmt) * 7; break;
+                case 'monthly': days = Math.ceil(remaining / savingAmt) * 30; break;
+                case 'yearly': days = Math.ceil(remaining / savingAmt) * 365; break;
+            }
+
+            const estDate = new Date();
+            estDate.setDate(estDate.getDate() + days);
+
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            let locale = currentLang === 'id' ? 'id-ID' : currentLang === 'ja' ? 'ja-JP' :
+                currentLang === 'ko' ? 'ko-KR' : currentLang === 'zh' ? 'zh-CN' :
+                    currentLang === 'es' ? 'es-ES' : currentLang === 'fr' ? 'fr-FR' :
+                        currentLang === 'de' ? 'de-DE' : currentLang === 'pt' ? 'pt-BR' :
+                            currentLang === 'ru' ? 'ru-RU' : currentLang === 'ar' ? 'ar-SA' :
+                                currentLang === 'hi' ? 'hi-IN' : currentLang === 'th' ? 'th-TH' :
+                                    currentLang === 'vi' ? 'vi-VN' : currentLang === 'tr' ? 'tr-TR' : 'en-US';
+
+            const freqLabel = freq === 'daily' ? t('perDay') : freq === 'weekly' ? t('perWeek') :
+                freq === 'monthly' ? t('perMonth') : t('perYear');
+
+            estEl.innerHTML = `${estDate.toLocaleDateString(locale, options)}<br><small style="color: var(--text-light); font-weight: 400;">${formatCurrency(savingAmt)}${freqLabel} • ~${formatNumberWithDots(days)} ${currentLang === 'id' ? 'hari' : 'days'}</small>`;
+        }
+
+        // ==================== IMAGE UPLOAD ====================
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 100 * 1024 * 1024) {
+                showToast(t('imageTooLarge'), '⚠️');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                uploadedImage = e.target.result;
+                const uploadDiv = document.getElementById('imageUpload');
+                uploadDiv.classList.add('has-image');
+                uploadDiv.innerHTML = `<img src="${uploadedImage}" alt="preview"><input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // ==================== MODALS ====================
+        function openModal(mode, projectId) {
+            if (mode === 'create') {
+                editingProjectId = null;
+                document.getElementById('modalTitle').textContent = t('newProject');
+                document.getElementById('projectName').value = '';
+                document.getElementById('targetAmount').value = '';
+                document.getElementById('savingFrequency').value = 'daily';
+                document.getElementById('savingAmount').value = '';
+                document.getElementById('initialAmount').value = '';
+                document.getElementById('estimatedDate').textContent = '-';
+                uploadedImage = null;
+
+                const uploadDiv = document.getElementById('imageUpload');
+                uploadDiv.classList.remove('has-image');
+                uploadDiv.innerHTML = `<div class="upload-text" id="uploadText"><span>📸</span><p data-i18n="clickToUpload">${t('clickToUpload')}</p></div><input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">`;
+
+            } else if (mode === 'edit') {
+                editingProjectId = projectId;
+                const proj = projects.find(p => p.id === projectId);
+                if (!proj) return;
+
+                document.getElementById('modalTitle').textContent = t('editProject');
+                document.getElementById('projectName').value = proj.name;
+                document.getElementById('targetAmount').value = formatNumberWithDots(proj.target);
+                document.getElementById('savingFrequency').value = proj.frequency;
+                document.getElementById('savingAmount').value = formatNumberWithDots(proj.savingAmount);
+                document.getElementById('initialAmount').value = '';
+                uploadedImage = proj.image || null;
+
+                const uploadDiv = document.getElementById('imageUpload');
+                if (proj.image) {
+                    uploadDiv.classList.add('has-image');
+                    uploadDiv.innerHTML = `<img src="${proj.image}" alt="preview"><input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">`;
+                } else {
+                    uploadDiv.classList.remove('has-image');
+                    uploadDiv.innerHTML = `<div class="upload-text"><span>📸</span><p>${t('clickToUpload')}</p></div><input type="file" id="imageInput" accept="image/*" onchange="handleImageUpload(event)">`;
+                }
+                updateEstimation();
+            }
+
+            document.getElementById('createModal').classList.add('active');
+        }
+
+        function openAddSavingsModal(projectId) {
+            currentAddProjectId = projectId;
+            document.getElementById('addAmount').value = '';
+            document.getElementById('addNote').value = '';
+
+            const proj = projects.find(p => p.id === projectId);
+            const historyList = document.getElementById('historyList');
+            historyList.innerHTML = '';
+
+            if (proj && proj.history && proj.history.length > 0) {
+                const recent = proj.history.slice(-10).reverse();
+                recent.forEach(h => {
+                    historyList.innerHTML += `
+                        <div class="history-item">
+                            <div>
+                                <span class="amount">+${formatCurrency(h.amount)}</span>
+                                ${h.note ? `<br><small style="color:var(--text-light)">${h.note}</small>` : ''}
+                            </div>
+                            <span class="date">${new Date(h.date).toLocaleDateString()}</span>
+                        </div>`;
+                });
+            } else {
+                historyList.innerHTML = `<p style="text-align:center;color:var(--text-light);padding:20px;font-size:13px;">📭 No history yet</p>`;
+            }
+
+            document.getElementById('addSavingsModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ==================== PROJECT CRUD ====================
+        function saveProject() {
+            const name = document.getElementById('projectName').value.trim();
+            const target = parseFormattedNumber(document.getElementById('targetAmount').value);
+            const frequency = document.getElementById('savingFrequency').value;
+            const savingAmount = parseFormattedNumber(document.getElementById('savingAmount').value);
+            const initial = parseFormattedNumber(document.getElementById('initialAmount').value);
+
+            if (!name || !target || !savingAmount) {
+                showToast(t('fillRequired'), '⚠️');
+                return;
+            }
+
+            if (editingProjectId) {
+                const proj = projects.find(p => p.id === editingProjectId);
+                if (proj) {
+                    proj.name = name;
+                    proj.target = target;
+                    proj.frequency = frequency;
+                    proj.savingAmount = savingAmount;
+                    proj.image = uploadedImage;
+                    showToast(t('projectUpdated'), '✏️');
+                }
+            } else {
+                const project = {
+                    id: Date.now().toString(),
+                    name,
+                    target,
+                    frequency,
+                    savingAmount,
+                    currentAmount: initial || 0,
+                    image: uploadedImage,
+                    createdAt: new Date().toISOString(),
+                    history: initial ? [{ amount: initial, date: new Date().toISOString(), note: 'Initial' }] : [],
+                    currency: currentCurrency
+                };
+                projects.push(project);
+                showToast(t('projectCreated'), '🎉');
+            }
+
+            saveData();
+            closeModal('createModal');
+            renderProjects();
+            updateStats();
+        }
+
+        function deleteProject(id) {
+            if (!confirm(t('deleteConfirm'))) return;
+
+            const card = document.querySelector(`[data-project-id="${id}"]`);
+            if (card) {
+                card.classList.add('removing');
+                setTimeout(() => {
+                    projects = projects.filter(p => p.id !== id);
+                    saveData();
+                    renderProjects();
+                    updateStats();
+                    showToast(t('projectDeleted'), '🗑️');
+                }, 400);
+            }
+        }
+
+        function addSavings() {
+            const amount = parseFormattedNumber(document.getElementById('addAmount').value);
+            const note = document.getElementById('addNote').value.trim();
+
+            if (!amount) {
+                showToast(t('fillRequired'), '⚠️');
+                return;
+            }
+
+            const proj = projects.find(p => p.id === currentAddProjectId);
+            if (!proj) return;
+
+            proj.currentAmount += amount;
+            proj.history.push({
+                amount,
+                date: new Date().toISOString(),
+                note: note || ''
+            });
+
+            if (proj.currentAmount >= proj.target) {
+                proj.currentAmount = proj.target;
+                showToast(t('goalReached'), '🏆');
+                launchConfetti();
+            } else {
+                showToast(t('savingsAdded'), '💰');
+            }
+
+            saveData();
+            closeModal('addSavingsModal');
+            renderProjects();
+            updateStats();
+        }
+
+        // ==================== RENDER ====================
+        function renderProjects() {
+            const grid = document.getElementById('projectsGrid');
+            const empty = document.getElementById('emptyState');
+            const fab = document.getElementById('fabBtn');
+
+            if (projects.length === 0) {
+                grid.innerHTML = '';
+                empty.style.display = 'block';
+                fab.style.display = 'none';
+                return;
+            }
+
+            empty.style.display = 'none';
+            fab.style.display = 'flex';
+
+            grid.innerHTML = projects.map((p, index) => {
+                const percent = Math.min((p.currentAmount / p.target) * 100, 100);
+                const isCompleted = p.currentAmount >= p.target;
+                const remaining = Math.max(p.target - p.currentAmount, 0);
+
+                // Calc est date
+                let estDateStr = '-';
+                if (!isCompleted && p.savingAmount > 0) {
+                    let days;
+                    switch (p.frequency) {
+                        case 'daily': days = Math.ceil(remaining / p.savingAmount); break;
+                        case 'weekly': days = Math.ceil(remaining / p.savingAmount) * 7; break;
+                        case 'monthly': days = Math.ceil(remaining / p.savingAmount) * 30; break;
+                        case 'yearly': days = Math.ceil(remaining / p.savingAmount) * 365; break;
+                    }
+                    const estDate = new Date();
+                    estDate.setDate(estDate.getDate() + days);
+                    estDateStr = estDate.toLocaleDateString();
+                }
+
+                const freqLabel = p.frequency === 'daily' ? t('daily') : p.frequency === 'weekly' ? t('weekly') :
+                    p.frequency === 'monthly' ? t('monthly') : t('yearly');
+                const perLabel = p.frequency === 'daily' ? t('perDay') : p.frequency === 'weekly' ? t('perWeek') :
+                    p.frequency === 'monthly' ? t('perMonth') : t('perYear');
+                const badgeClass = p.frequency === 'daily' ? 'badge-daily' : p.frequency === 'weekly' ? 'badge-weekly' :
+                    p.frequency === 'monthly' ? 'badge-monthly' : 'badge-yearly';
+
+                return `
+                <div class="project-card" data-project-id="${p.id}" style="animation-delay: ${index * 0.1}s">
+                    ${isCompleted ? `<div class="completed-overlay"><span class="completed-stamp">🏆</span></div>` : ''}
+                    
+                    <div class="project-image" style="position:relative">
+                        ${p.image ?
+                        `<img src="${p.image}" alt="${p.name}">` :
+                        `<div class="project-image-placeholder">🎯</div>`
+                    }
+                        <span class="project-badge ${badgeClass}">${freqLabel}</span>
+                    </div>
+                    
+                    <div class="project-body">
+                        <div class="project-title">
+                            <span>${p.name}</span>
+                            ${isCompleted ? `<span style="font-size:12px;color:var(--success);font-weight:600;">${t('completedLabel')}</span>` : ''}
+                        </div>
+                        <div class="project-target">${t('target')}: ${formatCurrency(p.target)}</div>
+                        
+                        <div class="progress-section">
+                            <div class="progress-header">
+                                <span>${formatCurrency(p.currentAmount)}</span>
+                                <span>${percent.toFixed(1)}%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${percent}%; ${isCompleted ? 'background: linear-gradient(90deg, #2ECC71, #27AE60);' : ''}"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="project-details">
+                            <div class="detail-item">
+                                <small>${t('frequency')}</small>
+                                <strong>${formatCurrency(p.savingAmount)}${perLabel}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <small>${isCompleted ? t('completed') : t('remaining')}</small>
+                                <strong>${isCompleted ? '🎉' : formatCurrency(remaining)}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <small>${t('saved')}</small>
+                                <strong>${formatCurrency(p.currentAmount)}</strong>
+                            </div>
+                            <div class="detail-item">
+                                <small>${t('estDate')}</small>
+                                <strong>${isCompleted ? '✅' : estDateStr}</strong>
+                            </div>
+                        </div>
+                        
+                        <div class="project-actions">
+                            ${!isCompleted ? `<button class="btn btn-success" onclick="openAddSavingsModal('${p.id}')">${t('addFunds')}</button>` : ''}
+                            <button class="btn btn-primary" onclick="openModal('edit', '${p.id}')" style="flex:${isCompleted ? 1 : 'none'}; padding: 10px 14px;">${t('editBtn')}</button>
+                            <button class="btn btn-danger" onclick="deleteProject('${p.id}')">🗑️</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function updateStats() {
+            const total = projects.length;
+            const totalSaved = projects.reduce((sum, p) => sum + p.currentAmount, 0);
+            const totalTarget = projects.reduce((sum, p) => sum + p.target, 0);
+            const completed = projects.filter(p => p.currentAmount >= p.target).length;
+
+            document.getElementById('statTotalProjects').textContent = total;
+            document.getElementById('statTotalSaved').textContent = formatCurrency(totalSaved);
+            document.getElementById('statTotalTarget').textContent = formatCurrency(totalTarget);
+            document.getElementById('statCompleted').textContent = completed;
+        }
+
+        // ==================== STORAGE ====================
+        function saveData() {
+            try {
+                localStorage.setItem('piggyProjects', JSON.stringify(projects));
+            } catch (e) {
+                // If localStorage is full (due to images), warn user
+                if (e.name === 'QuotaExceededError') {
+                    showToast('Storage full! Try using smaller images.', '⚠️');
+                }
+            }
+        }
+
+        // ==================== TOAST ====================
+        function showToast(message, icon = 'ℹ️') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = `<span style="font-size:20px;">${icon}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+        // ==================== CONFETTI ====================
+        function launchConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#6C63FF', '#FF6B6B', '#4ECDC4', '#F39C12', '#2ECC71', '#a855f7', '#E74C3C', '#3498DB'];
+            const emojis = ['🎉', '🎊', '⭐', '✨', '💰', '🏆', '🥇', '💎'];
+
+            for (let i = 0; i < 60; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + '%';
+                piece.style.animationDelay = Math.random() * 2 + 's';
+                piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+
+                if (Math.random() > 0.5) {
+                    piece.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    piece.style.fontSize = (16 + Math.random() * 20) + 'px';
+                } else {
+                    piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                    piece.style.width = (6 + Math.random() * 10) + 'px';
+                    piece.style.height = (6 + Math.random() * 10) + 'px';
+                }
+
+                container.appendChild(piece);
+            }
+
+            setTimeout(() => { container.innerHTML = ''; }, 4000);
+        }
+
+        // ==================== CLICK OUTSIDE MODAL ====================
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) {
+                    overlay.classList.remove('active');
+                }
+            });
+        });
+
+        // ==================== INIT ====================
+        init();
+    </script>
+</body>
+</html>
